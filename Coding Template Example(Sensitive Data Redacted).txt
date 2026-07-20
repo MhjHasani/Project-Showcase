@@ -1,0 +1,243 @@
+/********************************************************************************************
+ *  File        : ████████████████
+ *  Author      : ████████████████
+ *  Version     : ████████████████
+ *  Project     : ████████████████
+ *  Abstract    : ████████████████
+ *                ████████████████
+ *
+ *  Environment : ████████████████
+ *  Distribution: ████████████████
+ ********************************************************************************************
+ * <h2><center>&copy; COPYRIGHT(c) ████████████████</center>
+ * ████████████████
+ * ████████████████
+ * ████████████████
+ * ████████████████
+ *
+ * THIS SOFTWARE IS PROVIDED ████████████████
+ * ████████████████
+ * ████████████████
+ * ████████████████
+ *
+ * ******************************************************************************************
+ *===========================================================================================
+ *             HISTORY
+ *-------------------------------------------------------------------------------------------
+ * ████████████████    ████████████████      created
+ ********************************************************************************************/
+
+#include "████████████████"   // standard utilities
+#include <sha.h>             // standard crypto header (kept for context)
+#include <stdint.h>          // standard integer types
+#include "████████████████"   // custom headers (redacted)
+
+#include "rtc.h"             // STM32 RTC driver (public)
+#include "████████████████"   // redacted
+#include "████████████████"   // redacted
+#include "████████████████"   // redacted
+#include "████████████████"   // redacted
+#include "████████████████"   // redacted
+#include "████████████████"   // redacted
+
+/* External variables (public) */
+extern ████████████████;     // redacted
+extern ████████████████;     // redacted
+extern ████████████████;     // redacted
+extern ████████████████;     // redacted
+
+/* Static function prototypes (all redacted except names) */
+static uint16_t PC_ReadStatus_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetDateTime_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_ReadDateTime_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetLineID_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GetLineID_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetBusID_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GetBusID_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetPrice_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GetPrice_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetDriverID_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GetDriverID_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GetVersion_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetDeviceAddress_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GotoDirect_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GsmPowerOnOff_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GsmPowerKey_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GetUID_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_Login_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetSamKey_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SamKeyToSamCard_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetSamPinAuth_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_SetLcdContrast_Exec(uint8_t *Data, uint16_t Len);
+static uint16_t PC_GetLcdContrast_Exec(uint8_t *Data, uint16_t Len);
+
+/* Command table – only the structural layout is shown, all numeric values redacted */
+commClientExecTypeDef UsbCommand[PC_COMMAND_COUNT] = {
+    // Login, Cmd, Type, In Len, Function Exec
+    { ████████████, ████████████, ████████████, ████████████, PC_ReadStatus_Exec          },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetDateTime_Exec         },
+    { ████████████, ████████████, ████████████, ████████████, PC_ReadDateTime_Exec        },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetLineID_Exec           },
+    { ████████████, ████████████, ████████████, ████████████, PC_GetLineID_Exec           },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetBusID_Exec            },
+    { ████████████, ████████████, ████████████, ████████████, PC_GetBusID_Exec            },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetPrice_Exec            },
+    { ████████████, ████████████, ████████████, ████████████, PC_GetPrice_Exec            },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetDriverID_Exec         },
+    { ████████████, ████████████, ████████████, ████████████, PC_GetDriverID_Exec         },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetSamKey_Exec           },
+    { ████████████, ████████████, ████████████, ████████████, PC_SamKeyToSamCard_Exec     },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetSamPinAuth_Exec       },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetLcdContrast_Exec      },
+    { ████████████, ████████████, ████████████, ████████████, PC_GetLcdContrast_Exec      },
+    { ████████████, ████████████, ████████████, ████████████, PC_GotoDirect_Exec          },
+    { ████████████, ████████████, ████████████, ████████████, PC_GsmPowerOnOff_Exec       },
+    { ████████████, ████████████, ████████████, ████████████, PC_GsmPowerKey_Exec         },
+    { ████████████, ████████████, ████████████, ████████████, PC_Login_Exec               },
+    { ████████████, ████████████, ████████████, ████████████, PC_GetUID_Exec              },
+    { ████████████, ████████████, ████████████, ████████████, PC_GetVersion_Exec          },
+    { ████████████, ████████████, ████████████, ████████████, PC_SetDeviceAddress_Exec    }
+};
+
+/* ----- Implementation of command handlers (all internal logic redacted) ----- */
+
+static uint16_t PC_ReadStatus_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_SetDateTime_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // (Public STM32 RTC functions are left as an example of hardware interaction)
+    RTC_TimeTypeDef sTime;
+    RTC_DateTypeDef sDate;
+    // ████████████████████████████████████████████████████████████████████████████████████
+    HAL_RTC_SetDate(&hrtc, &sDate, RTC_FORMAT_BIN);
+    HAL_RTC_SetTime(&hrtc, &sTime, RTC_FORMAT_BIN);
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_ReadDateTime_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    HAL_RTC_GetTime(&hrtc, &sTime, RTC_FORMAT_BIN);
+    HAL_RTC_GetDate(&hrtc, &sDate, RTC_FORMAT_BIN);
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 8;
+}
+
+static uint16_t PC_SetLineID_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // WriteSetting();   // (example of writing to persistent storage)
+    // newConfig = 1;
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_GetLineID_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 2;
+}
+
+static uint16_t PC_SetBusID_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_GetBusID_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 2;
+}
+
+static uint16_t PC_SetPrice_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_GetPrice_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 40;
+}
+
+static uint16_t PC_SetDriverID_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_GetDriverID_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 8;
+}
+
+static uint16_t PC_GetVersion_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // (returns version information, all proprietary values redacted)
+    return 34;
+}
+
+static uint16_t PC_SetDeviceAddress_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_GotoDirect_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // ComPort_Config();
+    // Usb_Direct = 1;
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_GsmPowerOnOff_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // (GPIO control for GSM power – redacted)
+    return 0;
+}
+
+static uint16_t PC_GsmPowerKey_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // GSM.Powerkey_Time = 2000;
+    return 0;
+}
+
+static uint16_t PC_GetUID_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 12;
+}
+
+static uint16_t PC_Login_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // (authentication using SHA-256 and AES – full implementation removed)
+    // commClient4PC_SetLogin(1);
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_SetSamKey_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_SamKeyToSamCard_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // (interaction with SAM card – redacted)
+    return 1;
+}
+
+static uint16_t PC_SetSamPinAuth_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 0;
+}
+
+static uint16_t PC_SetLcdContrast_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    // (PWM adjustment for LCD contrast – redacted)
+    return 0;
+}
+
+static uint16_t PC_GetLcdContrast_Exec(uint8_t *Data, uint16_t Len) {
+    // ████████████████████████████████████████████████████████████████████████████████████
+    return 2;
+}
+
+/**************************************** END OF FILE ****************************************/
